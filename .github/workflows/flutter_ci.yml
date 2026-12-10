@@ -45,6 +45,13 @@ jobs:
           name: app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
 
+      - name: Check service account secret
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "SECRET IS EMPTY"; exit 0; fi
+          echo "$SA" | python3 -c "import sys,json; d=json.load(sys.stdin); print('email:', d['client_email']); print('key id starts:', d['private_key_id'][:8])"
+
       - name: Deploy to Firebase App Distribution
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: wzieba/Firebase-Distribution-Github-Action@v1
